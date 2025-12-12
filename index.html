@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chemical Formula Validator</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        @keyframes gradient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(102, 126, 234, 0.5); }
+            50% { box-shadow: 0 0 40px rgba(102, 126, 234, 0.8), 0 0 60px rgba(118, 75, 162, 0.6); }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes particle-float {
+            0% {
+                transform: translateY(0) translateX(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) translateX(50px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(-45deg, #667eea, #764ba2, #f093fb, #4facfe);
+            background-size: 400% 400%;
+            animation: gradient-shift 15s ease infinite;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Floating particles background */
+        .particle {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            animation: particle-float linear infinite;
+            pointer-events: none;
+        }
+
+        .particle:nth-child(1) { left: 10%; animation-duration: 15s; animation-delay: 0s; }
+        .particle:nth-child(2) { left: 20%; animation-duration: 20s; animation-delay: 2s; }
+        .particle:nth-child(3) { left: 30%; animation-duration: 18s; animation-delay: 4s; }
+        .particle:nth-child(4) { left: 40%; animation-duration: 22s; animation-delay: 1s; }
+        .particle:nth-child(5) { left: 50%; animation-duration: 17s; animation-delay: 3s; }
+        .particle:nth-child(6) { left: 60%; animation-duration: 19s; animation-delay: 5s; }
+        .particle:nth-child(7) { left: 70%; animation-duration: 21s; animation-delay: 2s; }
+        .particle:nth-child(8) { left: 80%; animation-duration: 16s; animation-delay: 4s; }
+        .particle:nth-child(9) { left: 90%; animation-duration: 23s; animation-delay: 1s; }
+
+        .container {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            max-width: 1000px;
+            width: 100%;
+            padding: 40px;
+            animation: slideIn 0.8s ease-out;
+            position: relative;
+            z-index: 10;
+        }
+
+        h1 {
+            color: white;
+            margin-bottom: 30px;
+            font-size: 32px;
+            text-align: center;
+            font-weight: 700;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            letter-spacing: 1px;
+        }
+
+        h1::before {
+            content: "⚗️ ";
+        }
+
+        h1::after {
+            content: " 🧪";
+        }
+
+        .input-section {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .input-section label {
+            font-weight: 600;
+            color: white;
+            font-size: 16px;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        }
+
+        #formulaInput {
+            flex: 1;
+            min-width: 200px;
+            padding: 14px 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: 'Poppins', sans-serif;
+            background: rgba(255, 255, 255, 0.9);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        #formulaInput:focus {
+            outline: none;
+            border-color: #fff;
+            background: white;
+            box-shadow: 0 6px 25px rgba(102, 126, 234, 0.4);
+            transform: translateY(-2px);
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        button:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        button:active {
+            transform: translateY(-1px);
+        }
+
+        #validateBtn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            position: relative;
+        }
+
+        #validateBtn::after {
+            content: "✓";
+            margin-left: 8px;
+        }
+
+        #clearBtn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        #clearBtn::after {
+            content: "🗑️";
+            margin-left: 8px;
+        }
+
+        #showTreeBtn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        #showTreeBtn::after {
+            content: "🌳";
+            margin-left: 8px;
+        }
+
+        .status-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+        }
+
+        .status-section label {
+            font-weight: 600;
+            color: white;
+            font-size: 16px;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        }
+
+        .status-indicator {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(200, 200, 200, 0.5);
+            transition: all 0.5s ease;
+            position: relative;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .status-indicator::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 24px;
+        }
+
+        .status-indicator.valid {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        .status-indicator.valid::after {
+            content: "✓";
+            color: white;
+        }
+
+        .status-indicator.invalid {
+            background: linear-gradient(135deg, #ee0979 0%, #ff6a00 100%);
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        .status-indicator.invalid::after {
+            content: "✗";
+            color: white;
+        }
+
+        #logArea {
+            width: 100%;
+            height: 350px;
+            padding: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 16px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            overflow-y: auto;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(10px);
+            color: #00ff88;
+            white-space: pre-wrap;
+            margin-bottom: 25px;
+            box-shadow: inset 0 4px 20px rgba(0, 0, 0, 0.3);
+            line-height: 1.6;
+        }
+
+        #logArea::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        #logArea::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        #logArea::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+        }
+
+        .samples-section {
+            margin-bottom: 15px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+        }
+
+        .samples-section label {
+            font-weight: 600;
+            color: white;
+            margin-right: 15px;
+            font-size: 16px;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        }
+
+        .samples-section label::before {
+            content: "🧬 ";
+        }
+
+        .sample-btn {
+            padding: 10px 18px;
+            margin: 6px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #667eea;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .sample-btn:hover {
+            background: white;
+            color: #764ba2;
+            border-color: white;
+            transform: translateY(-3px) scale(1.05);
+        }
+
+        .tree-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            padding: 20px;
+            overflow: auto;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .tree-modal-content {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.95) 0%, rgba(118, 75, 162, 0.95) 100%);
+            backdrop-filter: blur(20px);
+            margin: 0 auto;
+            padding: 30px;
+            border-radius: 24px;
+            max-width: 1200px;
+            position: relative;
+            box-shadow: 0 20px 80px rgba(0, 0, 0, 0.5);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .tree-modal-content h2 {
+            color: white;
+            font-size: 28px;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            font-size: 40px;
+            cursor: pointer;
+            color: white;
+            transition: all 0.3s ease;
+            line-height: 1;
+            z-index: 10;
+        }
+
+        .close-modal:hover {
+            transform: rotate(90deg) scale(1.2);
+            color: #ff6b6b;
+        }
+
+        .tree-canvas-container {
+            overflow: auto;
+            max-height: 70vh;
+            border: 3px solid rgba(255, 255, 255, 0.4);
+            border-radius: 16px;
+            margin-top: 15px;
+            position: relative;
+            background: white;
+            box-shadow: inset 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        #treeCanvas {
+            cursor: grab;
+        }
+
+        #treeCanvas:active {
+            cursor: grabbing;
+        }
+
+        .zoom-controls {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            display: flex;
+            gap: 8px;
+            z-index: 10;
+        }
+
+        .zoom-btn {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: 3px solid white;
+            border-radius: 50%;
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .zoom-btn:hover {
+            transform: scale(1.15) rotate(5deg);
+            box-shadow: 0 6px 30px rgba(102, 126, 234, 0.6);
+        }
+
+        .zoom-btn:active {
+            transform: scale(0.95);
+        }
+
+        .tooltip {
+            position: absolute;
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.95), rgba(50, 0, 80, 0.95));
+            color: white;
+            padding: 15px 20px;
+            border-radius: 12px;
+            font-size: 14px;
+            pointer-events: none;
+            z-index: 1000;
+            display: none;
+            max-width: 280px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .tooltip.show {
+            display: block;
+        }
+
+        .tooltip-title {
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 8px;
+            color: #4facfe;
+            text-shadow: 0 2px 10px rgba(79, 172, 254, 0.5);
+        }
+
+        .tooltip-detail {
+            margin: 5px 0;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .tooltip-detail strong {
+            color: #f093fb;
+        }
+
+        .canvas-info {
+            color: white;
+            font-size: 13px;
+            margin-top: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            backdrop-filter: blur(5px);
+        }
+
+        #zoomLevel {
+            font-weight: 600;
+            font-size: 14px;
+            padding: 5px 12px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+        }
+
+        /* Sparkle effect on valid status */
+        @keyframes sparkle {
+            0%, 100% {
+                transform: scale(0) rotate(0deg);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1) rotate(180deg);
+                opacity: 1;
+            }
+        }
+
+        .status-indicator.valid::before {
+            content: '✨';
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            font-size: 16px;
+            animation: sparkle 2s ease-in-out infinite;
+        }
+
+        /* Loading animation for buttons */
+        @keyframes loading {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading::after {
+            content: '⚙️';
+            display: inline-block;
+            margin-left: 8px;
+            animation: loading 1s linear infinite;
+        }
+
+        /* Hover effect for canvas nodes */
+        .node-highlight {
+            filter: drop-shadow(0 0 10px rgba(79, 172, 254, 0.8));
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .input-section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            #formulaInput {
+                min-width: 100%;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating particles -->
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+
+    <div class="container">
+        <h1>Chemical Formula Validator</h1>
+        
+        <div class="input-section">
+            <label for="formulaInput">Formula:</label>
+            <input type="text" id="formulaInput" placeholder="Enter chemical formula (e.g., H2O)">
+            <button id="validateBtn">Validate</button>
+            <button id="clearBtn">Clear Log</button>
+            <button id="showTreeBtn">Show Parse Tree</button>
+        </div>
+
+        <div class="status-section">
+            <label>Status:</label>
+            <div class="status-indicator" id="statusIndicator"></div>
+        </div>
+
+        <div id="logArea"></div>
+
+        <div class="samples-section">
+            <label>Sample Formulas:</label>
+            <button class="sample-btn" data-formula="H2O">H2O</button>
+            <button class="sample-btn" data-formula="NaCl">NaCl</button>
+            <button class="sample-btn" data-formula="Ca(OH)2">Ca(OH)2</button>
+            <button class="sample-btn" data-formula="K4(ON(SO3)2)2">K4(ON(SO3)2)2</button>
+            <button class="sample-btn" data-formula="C6H12O6">C6H12O6</button>
+            <button class="sample-btn" data-formula="h2o">h2o</button>
+            <button class="sample-btn" data-formula="Ca(OH">Ca(OH</button>
+            <button class="sample-btn" data-formula="2H">2H</button>
+            <button class="sample-btn" data-formula="Uuu">Uuu</button>
+        </div>
+    </div>
+
+    <div class="tree-modal" id="treeModal">
+        <div class="tree-modal-content">
+            <span class="close-modal" id="closeModal">&times;</span>
+            <h2>🌳 Parse Tree Visualization</h2>
+            <p class="canvas-info">
+                <span>💡 Drag to pan • Scroll to zoom • Hover over elements for details</span>
+                <span id="zoomLevel">Zoom: 100%</span>
+            </p>
+            <div class="tree-canvas-container" id="canvasContainer">
+                <div class="zoom-controls">
+                    <button class="zoom-btn" id="zoomIn" title="Zoom In">+</button>
+                    <button class="zoom-btn" id="zoomOut" title="Zoom Out">−</button>
+                    <button class="zoom-btn" id="zoomReset" title="Reset Zoom">⟲</button>
+                </div>
+                <canvas id="treeCanvas" width="1000" height="800"></canvas>
+            </div>
+            <div class="tooltip" id="tooltip">
+                <div class="tooltip-title" id="tooltipTitle"></div>
+                <div class="tooltip-detail" id="tooltipDetail"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== Periodic Table with Full Names and Atomic Numbers ====================
+        const ELEMENT_DATA = {
+            'H': { name: 'Hydrogen', number: 1 },
+            'He': { name: 'Helium', number: 2 },
+            'Li': { name: 'Lithium', number: 3 },
+            'Be': { name: 'Beryllium', number: 4 },
+            'B': { name: 'Boron', number: 5 },
+            'C': { name: 'Carbon', number: 6 },
+            'N': { name: 'Nitrogen', number: 7 },
+            'O': { name: 'Oxygen', number: 8 },
+            'F': { name: 'Fluorine', number: 9 },
+            'Ne': { name: 'Neon', number: 10 },
+            'Na': { name: 'Sodium', number: 11 },
+            'Mg': { name: 'Magnesium', number: 12 },
+            'Al': { name: 'Aluminium', number: 13 },
+            'Si': { name: 'Silicon', number: 14 },
+            'P': { name: 'Phosphorus', number: 15 },
+            'S': { name: 'Sulfur', number: 16 },
+            'Cl': { name: 'Chlorine', number: 17 },
+            'Ar': { name: 'Argon', number: 18 },
+            'K': { name: 'Potassium', number: 19 },
+            'Ca': { name: 'Calcium', number: 20 },
+            'Sc': { name: 'Scandium', number: 21 },
+            'Ti': { name: 'Titanium', number: 22 },
+            'V': { name: 'Vanadium', number: 23 },
+            'Cr': { name: 'Chromium', number: 24 },
+            'Mn': { name: 'Manganese', number: 25 },
+            'Fe': { name: 'Iron', number: 26 },
+            'Co': { name: 'Cobalt', number: 27 },
+            'Ni': { name: 'Nickel', number: 28 },
+            'Cu': { name: 'Copper', number: 29 },
+            'Zn': { name: 'Zinc', number: 30 },
+            'Ga': { name: 'Gallium', number: 31 },
+            'Ge': { name: 'Germanium', number: 32 },
+            'As': { name: 'Arsenic', number: 33 },
+            'Se': { name: 'Selenium', number: 34 },
+            'Br': { name: 'Bromine', number: 35 },
+            'Kr': { name: 'Krypton', number: 36 },
+            'Rb': { name: 'Rubidium', number: 37 },
+            'Sr': { name: 'Strontium', number: 38 },
+            'Y': { name: 'Yttrium', number: 39 },
+            'Zr': { name: 'Zirconium', number: 40 },
+            'Nb': { name: 'Niobium', number: 41 },
+            'Mo': { name: 'Molybdenum', number: 42 },
+            'Tc': { name: 'Technetium', number: 43 },
+            'Ru': { name: 'Ruthenium', number: 44 },
+            'Rh': { name: 'Rhodium', number: 45 },
+            'Pd': { name: 'Palladium', number: 46 },
+            'Ag': { name: 'Silver', number: 47 },
+            'Cd': { name: 'Cadmium', number: 48 },
+            'In': { name: 'Indium', number: 49 },
+            'Sn': { name: 'Tin', number: 50 },
+            'Sb': { name: 'Antimony', number: 51 },
+            'Te': { name: 'Tellurium', number: 52 },
+            'I': { name: 'Iodine', number: 53 },
+            'Xe': { name: 'Xenon', number: 54 },
+            'Cs': { name: 'Cesium', number: 55 },
+            'Ba': { name: 'Barium', number: 56 },
+            'La': { name: 'Lanthanum', number: 57 },
+            'Ce': { name: 'Cerium', number: 58 },
+            'Pr': { name: 'Praseodymium', number: 59 },
+            'Nd': { name: 'Neodymium', number: 60 },
+            'Pm': { name: 'Promethium', number: 61 },
+            'Sm': { name: 'Samarium', number: 62 },
+            'Eu': { name: 'Europium', number: 63 },
+            'Gd': { name: 'Gadolinium', number: 64 },
+            'Tb': { name: 'Terbium', number: 65 },
+            'Dy': { name: 'Dysprosium', number: 66 },
+            'Ho': { name: 'Holmium', number: 67 },
+            'Er': { name: 'Erbium', number: 68 },
+            'Tm': { name: 'Thulium', number: 69 },
+            'Yb': { name: 'Ytterbium', number: 70 },
+            'Lu': { name: 'Lutetium', number: 71 },
+            'Hf': { name: 'Hafnium', number: 72 },
+            'Ta': { name: 'Tantalum', number: 73 },
+            'W': { name: 'Tungsten', number: 74 },
+            'Re': { name: 'Rhenium', number: 75 },
+            'Os': { name: 'Osmium', number: 76 },
+            'Ir': { name: 'Iridium', number: 77 },
+            'Pt': { name: 'Platinum', number: 78 },
+            'Au': { name: 'Gold', number: 79 },
+            'Hg': { name: 'Mercury', number: 80 },
+            'Tl': { name: 'Thallium', number: 81 },
+            'Pb': { name: 'Lead', number: 82 },
+            'Bi': { name: 'Bismuth', number: 83 },
+            'Po': { name: 'Polonium', number: 84 },
+            'At': { name: 'Astatine', number: 85 },
+            'Rn': { name: 'Radon', number: 86 },
+            'Fr': { name: 'Francium', number: 87 },
+            'Ra': { name: 'Radium', number: 88 },
+            'Ac': { name: 'Actinium', number: 89 },
+            'Th': { name: 'Thorium', number: 90 },
+            'Pa': { name: 'Protactinium', number: 91 },
+            'U': { name: 'Uranium', number: 92 },
+            'Np': { name: 'Neptunium', number: 93 },
+            'Pu': { name: 'Plutonium', number: 94 },
+            'Am': { name: 'Americium', number: 95 },
+            'Cm': { name: 'Curium', number: 96 },
+            'Bk': { name: 'Berkelium', number: 97 },
+            'Cf': { name: 'Californium', number: 98 },
+            'Es': { name: 'Einsteinium', number: 99 },
+            'Fm': { name: 'Fermium', number: 100 },
+            'Md': { name: 'Mendelevium', number: 101 },
+            'No': { name: 'Nobelium', number: 102 },
+            'Lr': { name: 'Lawrencium', number: 103 },
+            'Rf': { name: 'Rutherfordium', number: 104 },
+            'Db': { name: 'Dubnium', number: 105 },
+            'Sg': { name: 'Seaborgium', number: 106 },
+            'Bh': { name: 'Bohrium', number: 107 },
+            'Hs': { name: 'Hassium', number: 108 },
+            'Mt': { name: 'Meitnerium', number: 109 },
+            'Ds': { name: 'Darmstadtium', number: 110 },
+            'Rg': { name: 'Roentgenium', number: 111 },
+            'Cn': { name: 'Copernicium', number: 112 },
+            'Nh': { name: 'Nihonium', number: 113 },
+            'Fl': { name: 'Flerovium', number: 114 },
+            'Mc': { name: 'Moscovium', number: 115 },
+            'Lv': { name: 'Livermorium', number: 116 },
+            'Ts': { name: 'Tennessine', number: 117 },
+            'Og': { name: 'Oganesson', number: 118 }
+        };
+
+        const ELEMENTS = new Set(Object.keys(ELEMENT_DATA));
+
+        // ==================== Token Class ====================
+        class Token {
+            constructor(kind, value) {
+                this.kind = kind;
+                this.value = value;
+            }
+
+            toString() {
+                return `Token(${this.kind}, '${this.value}')`;
+            }
+        }
+
+        // ==================== Tokenizer ====================
+        function tokenize(s) {
+            s = s.trim();
+            if (!s) return [new Token('EOF', '')];
+
+            const TOKEN_REGEX = /([A-Z][a-z]?|\d+|\(|\))/g;
+            const tokens = [];
+            let idx = 0;
+            let match;
+
+            while ((match = TOKEN_REGEX.exec(s)) !== null) {
+                if (match.index !== idx) {
+                    throw new Error(`Invalid token near: '${s.substring(idx, match.index)}'`);
+                }
+                
+                const tok = match[1];
+                if (tok === '(') {
+                    tokens.push(new Token('LPAREN', tok));
+                } else if (tok === ')') {
+                    tokens.push(new Token('RPAREN', tok));
+                } else if (/^\d+$/.test(tok)) {
+                    tokens.push(new Token('NUMBER', tok));
+                } else {
+                    tokens.push(new Token('ELEMENT', tok));
+                }
+                
+                idx = match.index + tok.length;
+            }
+
+            if (idx !== s.length) {
+                throw new Error(`Invalid token near: '${s.substring(idx)}'`);
+            }
+
+            tokens.push(new Token('EOF', ''));
+            return tokens;
+        }
+
+        // ==================== Node Class ====================
+        class Node {
+            constructor(nodetype, value = null) {
+                this.nodetype = nodetype;
+                this.value = value;
+                this.children = [];
+                this._subtree_size = null;
+                this._pos = null;
+            }
+
+            add(node) {
+                this.children.push(node);
+            }
+
+            pretty(level = 0) {
+                const indent = '  '.repeat(level);
+                let s = `${indent}${this.nodetype}`;
+                if (this.value !== null) {
+                    s += `: ${this.value}`;
+                }
+                const lines = [s];
+                for (const c of this.children) {
+                    lines.push(c.pretty(level + 1));
+                }
+                return lines.join('\n');
+            }
+        }
+
+        // ==================== Parser ====================
+        class Parser {
+            constructor(tokens, logFn = null) {
+                this.tokens = tokens;
+                this.pos = 0;
+                this.log = logFn || (() => {});
+            }
+
+            current() {
+                return this.tokens[this.pos];
+            }
+
+            eat(kind = null) {
+                const tok = this.current();
+                if (kind && tok.kind !== kind) {
+                    throw new Error(`Expected ${kind} but found ${tok.kind} (${tok.value}) at position ${this.pos}`);
+                }
+                this.log(`eat -> ${tok}`);
+                this.pos++;
+                return tok;
+            }
+
+            peekIsTermStart() {
+                const t = this.current();
+                return t.kind === 'ELEMENT' || t.kind === 'LPAREN';
+            }
+
+            parseFormula() {
+                this.log("parse_formula: enter");
+                const node = new Node('Formula');
+                if (!this.peekIsTermStart()) {
+                    throw new Error("Formula must start with an Element or '('");
+                }
+                node.add(this.parseTerm());
+                while (this.peekIsTermStart()) {
+                    node.add(this.parseTerm());
+                }
+                this.log("parse_formula: exit");
+                return node;
+            }
+
+            parseTerm() {
+                this.log("parse_term: enter");
+                const t = this.current();
+                
+                if (t.kind === 'ELEMENT') {
+                    const elem = this.eat('ELEMENT');
+                    if (!ELEMENTS.has(elem.value)) {
+                        throw new Error(`Unknown element symbol: ${elem.value}`);
+                    }
+                    const count = this.parseCount();
+                    const node = new Node('Term');
+                    node.add(new Node('Element', elem.value));
+                    if (count !== null) {
+                        node.add(new Node('Count', count));
+                    }
+                    this.log(`parse_term: element -> ${elem.value}, count -> ${count}`);
+                    return node;
+                } else if (t.kind === 'LPAREN') {
+                    this.eat('LPAREN');
+                    const inner = this.parseFormula();
+                    if (this.current().kind !== 'RPAREN') {
+                        throw new Error("Missing closing ')'");
+                    }
+                    this.eat('RPAREN');
+                    const count = this.parseCount();
+                    const node = new Node('Term');
+                    const grp = new Node('Group');
+                    grp.add(inner);
+                    node.add(grp);
+                    if (count !== null) {
+                        node.add(new Node('Count', count));
+                    }
+                    this.log(`parse_term: group -> ( ... ), count -> ${count}`);
+                    return node;
+                } else {
+                    throw new Error(`Unexpected token in term: ${t.kind} (${t.value})`);
+                }
+            }
+
+            parseCount() {
+                const t = this.current();
+                if (t.kind === 'NUMBER') {
+                    const numTok = this.eat('NUMBER');
+                    const n = parseInt(numTok.value);
+                    if (n <= 0) {
+                        throw new Error("Count must be a positive integer");
+                    }
+                    return n;
+                }
+                return null;
+            }
+
+            parse() {
+                this.log("Parser.parse: start");
+                const node = this.parseFormula();
+                if (this.current().kind !== 'EOF') {
+                    throw new Error(`Extra input after valid formula: ${this.current().value}`);
+                }
+                this.log("Parser.parse: success");
+                return node;
+            }
+        }
+
+        // ==================== Validator API ====================
+        function validateFormula(s, logger = null) {
+            const logs = [];
+            const logFn = (...args) => {
+                const msg = args.join(' ');
+                logs.push(msg);
+                if (logger) logger(msg);
+            };
+
+            logFn(`Input: ${s}`);
+            try {
+                const tokens = tokenize(s);
+                logFn("Tokens:", tokens.map(t => t.toString()).join(', '));
+                const parser = new Parser(tokens, logFn);
+                const ast = parser.parse();
+                logFn("AST:\n" + ast.pretty());
+                return { ok: true, logs, ast };
+            } catch (e) {
+                logFn("Error:", e.message);
+                return { ok: false, logs, ast: null };
+            }
+        }
+
+        // ==================== Tree Layout Algorithm ====================
+        function computeSubtreeSizes(node) {
+            if (node.children.length === 0) {
+                node._subtree_size = 1;
+                return 1;
+            }
+            const sizes = node.children.map(c => computeSubtreeSizes(c));
+            const total = sizes.reduce((a, b) => a + b, 0);
+            node._subtree_size = Math.max(1, total);
+            return node._subtree_size;
+        }
+
+        function assignPositions(node, xStart = 0, depth = 0, positions = null, depthMap = null) {
+            if (positions === null) positions = new Map();
+            if (depthMap === null) depthMap = new Map();
+
+            if (node.children.length === 0) {
+                const xCenter = xStart + 0.5;
+                positions.set(node, { x: xCenter, depth });
+                if (!depthMap.has(depth)) depthMap.set(depth, []);
+                depthMap.get(depth).push(node);
+                return { curAfter: xStart + 1, positions, depthMap };
+            }
+
+            let cur = xStart;
+            const childCenters = [];
+            
+            for (const c of node.children) {
+                const result = assignPositions(c, cur, depth + 1, positions, depthMap);
+                childCenters.push(positions.get(c).x);
+                cur = result.curAfter;
+                positions = result.positions;
+                depthMap = result.depthMap;
+            }
+
+            const xCenter = childCenters.reduce((a, b) => a + b, 0) / childCenters.length;
+            positions.set(node, { x: xCenter, depth });
+            if (!depthMap.has(depth)) depthMap.set(depth, []);
+            depthMap.get(depth).push(node);
+            
+            return { curAfter: cur, positions, depthMap };
+        }
+
+        function layoutTree(root, xSpacing = 100, ySpacing = 80, marginX = 60, marginY = 40) {
+            computeSubtreeSizes(root);
+            const { positions } = assignPositions(root, 0, 0, null, null);
+            
+            const pixelPositions = new Map();
+            for (const [node, pos] of positions.entries()) {
+                const xPx = marginX + pos.x * xSpacing;
+                const yPx = marginY + pos.depth * ySpacing;
+                pixelPositions.set(node, { x: xPx, y: yPx });
+            }
+            
+            return pixelPositions;
+        }
+
+        // ==================== Canvas Drawing with Zoom and Pan ====================
+        let canvasState = {
+            scale: 1,
+            translateX: 0,
+            translateY: 0,
+            isDragging: false,
+            dragStartX: 0,
+            dragStartY: 0,
+            positions: null,
+            root: null,
+            nodeHitboxes: []
+        };
+
+        function drawTreeOnCanvas(root) {
+            const canvas = document.getElementById('treeCanvas');
+            const ctx = canvas.getContext('2d');
+            const positions = layoutTree(root);
+
+            canvasState.positions = positions;
+            canvasState.root = root;
+            canvasState.scale = 1;
+            canvasState.translateX = 0;
+            canvasState.translateY = 0;
+            updateZoomDisplay();
+
+            if (positions.size === 0) return;
+
+            let minX = Infinity, maxX = -Infinity;
+            let minY = Infinity, maxY = -Infinity;
+            for (const pos of positions.values()) {
+                minX = Math.min(minX, pos.x);
+                maxX = Math.max(maxX, pos.x);
+                minY = Math.min(minY, pos.y);
+                maxY = Math.max(maxY, pos.y);
+            }
+
+            canvas.width = Math.max(1000, maxX - minX + 220);
+            canvas.height = Math.max(800, maxY - minY + 160);
+
+            redrawCanvas();
+        }
+
+        function redrawCanvas() {
+            const canvas = document.getElementById('treeCanvas');
+            const ctx = canvas.getContext('2d');
+            const positions = canvasState.positions;
+            
+            if (!positions) return;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            ctx.save();
+            ctx.translate(canvasState.translateX, canvasState.translateY);
+            ctx.scale(canvasState.scale, canvasState.scale);
+
+            const r = 28;
+            canvasState.nodeHitboxes = [];
+
+            // Draw edges with gradient
+            for (const [node, pos] of positions.entries()) {
+                for (const child of node.children) {
+                    const childPos = positions.get(child);
+                    const gradient = ctx.createLinearGradient(pos.x, pos.y + r, childPos.x, childPos.y - r);
+                    gradient.addColorStop(0, '#667eea');
+                    gradient.addColorStop(1, '#764ba2');
+                    
+                    ctx.beginPath();
+                    ctx.moveTo(pos.x, pos.y + r);
+                    ctx.lineTo(childPos.x, childPos.y - r);
+                    ctx.strokeStyle = gradient;
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+                }
+            }
+
+            // Draw nodes with colorful gradients
+            for (const [node, pos] of positions.entries()) {
+                // Determine node color based on type
+                let gradient = ctx.createRadialGradient(pos.x, pos.y, 0, pos.x, pos.y, r);
+                
+                if (node.nodetype === 'Element') {
+                    gradient.addColorStop(0, '#4facfe');
+                    gradient.addColorStop(1, '#00f2fe');
+                } else if (node.nodetype === 'Count') {
+                    gradient.addColorStop(0, '#f093fb');
+                    gradient.addColorStop(1, '#f5576c');
+                } else if (node.nodetype === 'Group') {
+                    gradient.addColorStop(0, '#43e97b');
+                    gradient.addColorStop(1, '#38f9d7');
+                } else {
+                    gradient.addColorStop(0, '#fa709a');
+                    gradient.addColorStop(1, '#fee140');
+                }
+
+                ctx.beginPath();
+                ctx.arc(pos.x, pos.y, r, 0, 2 * Math.PI);
+                ctx.fillStyle = gradient;
+                ctx.fill();
+                ctx.strokeStyle = 'white';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+
+                // Add shadow
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.3)';
+                ctx.shadowBlur = 10;
+                ctx.shadowOffsetX = 2;
+                ctx.shadowOffsetY = 2;
+
+                canvasState.nodeHitboxes.push({
+                    node: node,
+                    x: pos.x,
+                    y: pos.y,
+                    radius: r
+                });
+
+                // Draw label
+                ctx.shadowColor = 'transparent';
+                let label = node.value !== null ? `${node.nodetype}:${node.value}` : node.nodetype;
+                if (label.length > 18) {
+                    label = label.substring(0, 17) + '…';
+                }
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 12px Poppins';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.strokeStyle = 'rgba(0, 0, 0, 0.5)';
+                ctx.lineWidth = 3;
+                ctx.strokeText(label, pos.x, pos.y);
+                ctx.fillText(label, pos.x, pos.y);
+            }
+
+            ctx.restore();
+
+            // Instructions
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+            ctx.font = '12px Poppins';
+            ctx.textAlign = 'left';
+            ctx.fillText("🖱️ Drag to pan • 🔍 Scroll to zoom • 👆 Hover elements for info", 15, 20);
+        }
+
+        function handleZoom(delta, mouseX = null, mouseY = null) {
+            const canvas = document.getElementById('treeCanvas');
+            const oldScale = canvasState.scale;
+            
+            const zoomSpeed = 0.1;
+            const factor = delta > 0 ? (1 + zoomSpeed) : (1 - zoomSpeed);
+            
+            let newScale = canvasState.scale * factor;
+            newScale = Math.max(0.1, Math.min(5, newScale));
+            
+            if (mouseX !== null && mouseY !== null) {
+                const rect = canvas.getBoundingClientRect();
+                const canvasX = mouseX - rect.left;
+                const canvasY = mouseY - rect.top;
+                
+                canvasState.translateX = canvasX - (canvasX - canvasState.translateX) * (newScale / oldScale);
+                canvasState.translateY = canvasY - (canvasY - canvasState.translateY) * (newScale / oldScale);
+            }
+            
+            canvasState.scale = newScale;
+            updateZoomDisplay();
+            redrawCanvas();
+        }
+
+        function updateZoomDisplay() {
+            document.getElementById('zoomLevel').textContent = `🔍 ${Math.round(canvasState.scale * 100)}%`;
+        }
+
+        function setupCanvasInteraction(canvas) {
+            canvas.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                handleZoom(e.deltaY > 0 ? -1 : 1, e.clientX, e.clientY);
+            }, { passive: false });
+
+            canvas.addEventListener('mousedown', (e) => {
+                canvasState.isDragging = true;
+                canvasState.dragStartX = e.clientX - canvasState.translateX;
+                canvasState.dragStartY = e.clientY - canvasState.translateY;
+            });
+
+            canvas.addEventListener('mousemove', (e) => {
+                if (canvasState.isDragging) {
+                    canvasState.translateX = e.clientX - canvasState.dragStartX;
+                    canvasState.translateY = e.clientY - canvasState.dragStartY;
+                    redrawCanvas();
+                } else {
+                    handleHover(e);
+                }
+            });
+
+            canvas.addEventListener('mouseup', () => {
+                canvasState.isDragging = false;
+            });
+
+            canvas.addEventListener('mouseleave', () => {
+                canvasState.isDragging = false;
+                hideTooltip();
+            });
+        }
+
+        function handleHover(e) {
+            const canvas = document.getElementById('treeCanvas');
+            const rect = canvas.getBoundingClientRect();
+            const mouseX = e.clientX - rect.left;
+            const mouseY = e.clientY - rect.top;
+
+            const canvasX = (mouseX - canvasState.translateX) / canvasState.scale;
+            const canvasY = (mouseY - canvasState.translateY) / canvasState.scale;
+
+            for (const hitbox of canvasState.nodeHitboxes) {
+                const dx = canvasX - hitbox.x;
+                const dy = canvasY - hitbox.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+
+                if (distance <= hitbox.radius) {
+                    if (hitbox.node.nodetype === 'Element' && hitbox.node.value) {
+                        showTooltip(hitbox.node.value, e.clientX, e.clientY);
+                        return;
+                    }
+                }
+            }
+
+            hideTooltip();
+        }
+
+        function showTooltip(elementSymbol, x, y) {
+            const tooltip = document.getElementById('tooltip');
+            const elementInfo = ELEMENT_DATA[elementSymbol];
+
+            if (!elementInfo) {
+                hideTooltip();
+                return;
+            }
+
+            document.getElementById('tooltipTitle').textContent = `⚛️ ${elementInfo.name}`;
+            document.getElementById('tooltipDetail').innerHTML = 
+                `<strong>Symbol:</strong> ${elementSymbol}<br>` +
+                `<strong>Atomic Number:</strong> ${elementInfo.number}`;
+
+            tooltip.style.left = (x + 15) + 'px';
+            tooltip.style.top = (y + 15) + 'px';
+            tooltip.classList.add('show');
+        }
+
+        function hideTooltip() {
+            document.getElementById('tooltip').classList.remove('show');
+        }
+
+        // ==================== UI Logic ====================
+        const formulaInput = document.getElementById('formulaInput');
+        const validateBtn = document.getElementById('validateBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const showTreeBtn = document.getElementById('showTreeBtn');
+        const logArea = document.getElementById('logArea');
+        const statusIndicator = document.getElementById('statusIndicator');
+        const treeModal = document.getElementById('treeModal');
+        const closeModal = document.getElementById('closeModal');
+        const sampleBtns = document.querySelectorAll('.sample-btn');
+        const zoomInBtn = document.getElementById('zoomIn');
+        const zoomOutBtn = document.getElementById('zoomOut');
+        const zoomResetBtn = document.getElementById('zoomReset');
+
+        let lastAst = null;
+
+        function logMsg(msg) {
+            logArea.textContent += msg + '\n';
+            logArea.scrollTop = logArea.scrollHeight;
+        }
+
+        function clearLog() {
+            logArea.textContent = '';
+        }
+
+        function setIndicator(ok) {
+            statusIndicator.className = 'status-indicator ' + (ok ? 'valid' : 'invalid');
+        }
+
+        function validate() {
+            const s = formulaInput.value.trim();
+            clearLog();
+            
+            if (!s) {
+                alert('Please enter a chemical formula to validate.');
+                return;
+            }
+
+            logMsg(`🔍 Validating: ${s}`);
+            const result = validateFormula(s, logMsg);
+            setIndicator(result.ok);
+            lastAst = result.ast;
+
+            if (result.ok) {
+                logMsg('\n✅ Result: VALID formula!');
+            } else {
+                logMsg('\n❌ Result: INVALID formula!');
+            }
+
+            if (result.ast) {
+                logMsg('\n📊 Parse Tree:\n' + result.ast.pretty());
+            }
+        }
+
+        function showTree() {
+            if (!lastAst) {
+                alert('⚠️ No parse tree available. Validate a formula successfully first.');
+                return;
+            }
+            const canvas = document.getElementById('treeCanvas');
+            setupCanvasInteraction(canvas);
+            drawTreeOnCanvas(lastAst);
+            treeModal.style.display = 'block';
+        }
+
+        // Event listeners
+        validateBtn.addEventListener('click', validate);
+        clearBtn.addEventListener('click', clearLog);
+        showTreeBtn.addEventListener('click', showTree);
+        formulaInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') validate();
+        });
+
+        sampleBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                formulaInput.value = btn.dataset.formula;
+                validate();
+            });
+        });
+
+        closeModal.addEventListener('click', () => {
+            treeModal.style.display = 'none';
+            hideTooltip();
+        });
+
+        treeModal.addEventListener('click', (e) => {
+            if (e.target === treeModal) {
+                treeModal.style.display = 'none';
+                hideTooltip();
+            }
+        });
+
+        zoomInBtn.addEventListener('click', () => handleZoom(1));
+        zoomOutBtn.addEventListener('click', () => handleZoom(-1));
+        zoomResetBtn.addEventListener('click', () => {
+            canvasState.scale = 1;
+            canvasState.translateX = 0;
+            canvasState.translateY = 0;
+            updateZoomDisplay();
+            redrawCanvas();
+        });
+    </script>
+</body>
+</html>
